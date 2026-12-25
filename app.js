@@ -39,6 +39,8 @@ function build(){
 const dcop=b=>{const d=b&&b.k==null&&cop.get(String(b.i));return d&&/^data:image\/webp;base64,[\w+/=]+$/.test(d)?d:''};
 const cover=(b,t,a)=>dcop(b)?`<span class="cv" style="background-size:cover;background-image:url(${dcop(b)})"></span>`:b&&b.k!=null?(()=>{const s=Math.floor(b.k/80),j=b.k%80;const f=String(s).padStart(2,'0');Archivio.foglio(f);return `<span class="cv s${f}" style="background-position:${(j%10)/9*100}% ${Math.floor(j/10)/7*100}%"></span>`})():`<span class="cv no">${esc(t)}<small>${esc(nome(a))}</small></span>`;
 const hasC=r=>note.some(n=>n.k===r.id||(r.c&&n.k==='c'+r.c));
+/* la copertina di Calibre, altrimenti quella recuperata per la singola lettura */
+const vis=r=>{const b=C.get(r.c);return b?.k!=null||r.k==null?b:r};
 const card=(o,t,a,b,sub)=>`<button type="button" class="bk" data-o="${esc(o)}">${cover(b,t,a)}<b>${esc(t)}</b><i>${esc(sub)}</i></button>`;
 const row=(o,t,a,b,sub)=>`<button type="button" class="rw" data-o="${esc(o)}">${cover(b,t,a)}<span><b>${esc(t)}</b><i>${esc(nome(a))}</i></span><span>${esc(sub)}</span></button>`;
 
@@ -51,7 +53,7 @@ function rLetture(){
   $('lm').textContent=mode==='copertine'?'Vedi come elenco':'Vedi le copertine';
   let n=0,i=0;const key='l'+q+y+f;if(shown.k!==key)shown={k:key,n:90};
   const h=[];for(;i<G.length&&n<shown.n;i++){const g=G[i];n+=g.l.length;const p=g.l.reduce((s,r)=>s+pg(r),0);
-    h.push(`<div class="yr"><h2>${esc(g.y)}<span>${g.l.length} ${g.l.length===1?'lettura':'letture'}${p?`, ${nf(p)} pagine`:''}</span></h2>`+(mode==='copertine'?`<div class="gr">${g.l.map(r=>card(r.id,r.t,r.a,C.get(r.c),day(r.d).slice(0,-5)+pb(r))).join('')}</div>`:`<div class="ls">${g.l.map(r=>row(r.id,r.t,r.a,C.get(r.c),day(r.d).slice(0,-5)+pb(r))).join('')}</div>`)+'</div>')}
+    h.push(`<div class="yr"><h2>${esc(g.y)}<span>${g.l.length} ${g.l.length===1?'lettura':'letture'}${p?`, ${nf(p)} pagine`:''}</span></h2>`+(mode==='copertine'?`<div class="gr">${g.l.map(r=>card(r.id,r.t,r.a,vis(r),day(r.d).slice(0,-5)+pb(r))).join('')}</div>`:`<div class="ls">${g.l.map(r=>row(r.id,r.t,r.a,vis(r),day(r.d).slice(0,-5)+pb(r))).join('')}</div>`)+'</div>')}
   $('lout').innerHTML=(L.length?h.join(''):'<p class="none">Nessuna lettura corrisponde alla ricerca.</p>')+(i<G.length?`<div class="more"><button class="b" type="button" data-more="1">Anni precedenti</button></div>`:'');
 }
 /* Autori */
@@ -139,13 +141,13 @@ function dett(top=true){
   $('back').hidden=stack.length<2;let h='';
   if(x.tipo==='a'){const o=x.o,un=cal.filter(b=>!letto(b)&&b.s.split('&').some(s=>o.ck.has(akey(s))));
     h=`<div><h2 style="font-size:32px">${esc(nome(o.a))}</h2><p class="m" style="margin-top:8px">${o.l.length} ${o.l.length===1?'lettura':'letture'}${o.l[0].y!==o.l[o.l.length-1].y?`, dal ${o.l[o.l.length-1].y} al ${o.l[0].y}`:`, nel ${o.l[0].y}`}</p></div>
-    <section><h3>Letti</h3><div class="gr">${o.l.map(r=>card(r.id,r.t,r.a,C.get(r.c),day(r.d)+(r.au?', audio':''))).join('')}</div></section>${un.length?`<section><h3>In Calibre, ancora da leggere</h3><div class="gr">${un.slice(0,40).map(b=>card('c'+b.i,b.t,b.s,b,b.y||'')).join('')}</div></section>`:''}${scheda(x.sk,'a')}${comm(x.n0,x.nk)}<section><h3>Cerca altrove</h3>${links(nome(o.a))}</section>`;
+    <section><h3>Letti</h3><div class="gr">${o.l.map(r=>card(r.id,r.t,r.a,vis(r),day(r.d)+(r.au?', audio':''))).join('')}</div></section>${un.length?`<section><h3>In Calibre, ancora da leggere</h3><div class="gr">${un.slice(0,40).map(b=>card('c'+b.i,b.t,b.s,b,b.y||'')).join('')}</div></section>`:''}${scheda(x.sk,'a')}${comm(x.n0,x.nk)}<section><h3>Cerca altrove</h3>${links(nome(o.a))}</section>`;
   }else{const {r,b}=x,ak=akey(x.a),altre=(b&&byC.get(b.i)||[]).filter(q=>q!==r),D=[];
     if(r){D.push(['Letto il',day(r.d)]);if(r.au)D.push(['Formato','Audiolibro']);else D.push(['Pagine',pd(r.p,b)||'Non indicate, puoi aggiungerle con Modifica'])}else if(pd(0,b))D.push(['Pagine',pd(0,b)]);
     if(r?.an||b?.y)D.push(['Anno di pubblicazione',r?.an||b.y]);
     if(altre.length)D.push([r?'Altre letture':'Letture',altre.map(q=>day(q.d)).join(', ')]);
     if(b){if(b.o)D.push(['Titolo originale',b.o]);if(b.tr)D.push(['Traduzione',b.tr]);if(b.e)D.push(['Editore',b.e]);if(b.se)D.push(['Serie',b.se]);if(b.f)D.push(['File',b.f]);if(b.g)D.push(['Tag',b.g.slice(0,8).join(', ')])}
-    h=`<div class="hd">${cover(b,x.t,x.a)}<div><h2>${esc(x.t)}</h2>${A.has(ak)?`<button type="button" class="au" data-o="a:${esc(ak)}">${esc(nome(x.a))}</button>`:`<p style="margin:8px 0;font-weight:600">${esc(nome(x.a))}</p>`}${stelle(x.sk,b)}</div></div>
+    h=`<div class="hd">${cover(r?vis(r):b,x.t,x.a)}<div><h2>${esc(x.t)}</h2>${A.has(ak)?`<button type="button" class="au" data-o="a:${esc(ak)}">${esc(nome(x.a))}</button>`:`<p style="margin:8px 0;font-weight:600">${esc(nome(x.a))}</p>`}${stelle(x.sk,b)}</div></div>
     ${r?.sa&&akey(r.a)!==akey(r.sa)&&db?`<div class="ntc"><p>Calibre attribuisce questo libro a <b>${esc(nome(r.sa))}</b>.</p><div class="bs"><button class="b" type="button" data-fix="1">Correggi l’autore</button><button class="b" type="button" data-keep="1">Lascia così</button></div></div>`:''}
     ${D.length?`<dl>${D.map(d=>`<dt>${d[0]}</dt><dd>${esc(d[1])}</dd>`).join('')}</dl>`:''}
     <div class="bs">${db?(r?`<button class="b" type="button" data-edit="1">Modifica</button><button class="b" type="button" data-del="1">Elimina</button>`:`<button class="b p" type="button" data-read="1">Registra la lettura</button>`):''}${b&&!tel?`<a class="b" href="calibre://show-book/calibre/${b.i}">Apri in Calibre</a><button class="b" type="button" data-cp="calibre://show-book/calibre/${b.i}">Copia il link</button>`:''}</div>${leggi(b)}
