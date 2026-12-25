@@ -222,7 +222,7 @@ async function daFile(file,dir){
     for(const [k,w] of Object.entries({y:+y,p:p.get(i),e:e.get(i),se:se.get(i),v:v.get(i),l:l.get(i),f:f.get(i),o:o.get(i),tr:tr.get(i),g:g.get(i),r:r.get(i)?1:0,u:u.get(i),rd:loc(rd.get(i)),dl:dl.get(i)?1:0}))if(w)b[k]=w;
     const z=old.get(i),campi=['t','s','y','p','e','se','v','f','o','tr','r','rd','dl','g','u'];
     if(!z||campi.some(c=>JSON.stringify(z[c])!==JSON.stringify(b[c]))){if(z){if(z.k!=null)b.k=z.k;if(z.z)b.z=1;if(!b.p&&z.ps){b.ps=z.ps;if(z.pf)b.pf=1}}else{const s=x.get(i);if(s){const w=testo(s);if(w.length>20)b.x=w}}N.push(b)}}
-  const pc=dir?q('select id,path from books where has_cover=1'):[];d.close();const vs=new Set(vivi),via=cal0.filter(b=>!vs.has(b.i)).map(b=>b.i),parti=[[]],quando=new Date().toISOString();let n=0;
+  const pc=dir?q('select id,path from books'):[];d.close();const vs=new Set(vivi),via=cal0.filter(b=>!vs.has(b.i)).map(b=>b.i),parti=[[]],quando=new Date().toISOString();let n=0;
   for(const b of N){const s=JSON.stringify(b).length*1.2;if(n+s>180000){parti.push([]);n=0}parti[parti.length-1].push(b);n+=s}
   const prima=new Set(cal.map(b=>b.i)),nuovi=vivi.filter(i=>!prima.has(i)).length;
   st('Salvo le differenze…');for(let i=0;i<parti.length;i++)await db.collection('calibre').doc('d'+String(i).padStart(3,'0')).set({v:parti[i],via:i?[]:via,at:quando,n:parti.length});
