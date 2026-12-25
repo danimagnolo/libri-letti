@@ -1,0 +1,45 @@
+{
+ "name": "Libri letti",
+ "short_name": "Libri letti",
+ "description": "Diario di lettura collegato a Calibre.",
+ "lang": "it",
+ "dir": "ltr",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#4b1c3f",
+ "theme_color": "#4b1c3f",
+ "categories": [
+  "books"
+ ],
+ "icons": [
+  {
+   "src": "icone/icona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone/icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icone/icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Calibre",
+   "url": "./#calibre"
+  },
+  {
+   "name": "Numeri",
+   "url": "./#numeri"
+  }
+ ]
+}

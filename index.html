@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Libri letti</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://it.wikipedia.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="description" content="Diario di lettura personale collegato a un catalogo Calibre.">
+<meta name="theme-color" content="#4b1c3f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone/icona-192.png"><link rel="apple-touch-icon" href="icone/icona-180.png">
+<style>
+@font-face{font-family:Figtree;src:url(font/figtree.woff2);font-weight:300 900;font-display:swap}@font-face{font-family:Literata;src:url(font/literata.woff2);font-weight:200 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191017);--ink:light-dark(#1d1219,#f4ebf0);--mute:light-dark(#6d5d67,#b7a4af);--line:light-dark(#e6dde2,#3a2a35);--soft:light-dark(#f6f0f3,#261922);--field:light-dark(#4b1c3f,#3a1531);--onf:#fff;--acc:light-dark(#c2334d,#ff8a93);--bar:light-dark(#4b1c3f,#c98bb6);--bar2:light-dark(#e98a94,#ff8a93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:650;line-height:1.1;margin:0;overflow-wrap:break-word}
+p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+a{color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.w{max-width:1240px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);font-weight:600;text-decoration:none;color:var(--ink);background:var(--bg)}
+.b.p{background:var(--field);border-color:var(--field);color:var(--onf)}.b[disabled]{opacity:.5;cursor:default}
+.m{color:var(--mute);font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--field);color:var(--onf);padding-top:max(22px,env(safe-area-inset-top,0px))}
+header .w{display:flex;flex-wrap:wrap;align-items:end;gap:6px 28px;padding-bottom:18px}
+header h1{font-size:clamp(32px,6vw,48px)}header p{flex:1 1 260px;font-size:15px;opacity:.88}
+#add{background:#fff;color:#4b1c3f;border-color:#fff}
+nav{position:fixed;z-index:5;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{flex:1;text-align:center;padding:16px 4px;min-height:56px;font-weight:600;font-size:15px;text-decoration:none;color:var(--mute)}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 4px var(--acc)}
+.tools{background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.tools .w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tools .q{grid-column:1/-1}
+@media(min-width:760px){.tools{position:sticky;top:0;z-index:4}nav{position:static;border:0;background:var(--field)}nav a{flex:none;padding:12px 18px;color:#fff;opacity:.8;min-height:48px}nav a[aria-current]{color:#fff;opacity:1;box-shadow:inset 0 -4px #ff8a93}nav{padding-left:max(0px,calc((100vw - 1240px)/2))}
+.tools .w{grid-template-columns:minmax(0,1fr) 170px 190px auto}.tools .q{grid-column:auto}body{padding-bottom:48px}}
+#msg{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 16px;display:flex;gap:14px;justify-content:space-between;align-items:center}
+#msg button{font-weight:700;text-decoration:underline;min-height:32px}
+</style>
+<header><div class="w"><h1>Libri letti</h1><p id="sum">Apro il diario…</p><button class="b" id="add" type="button">Aggiungi una lettura</button></div></header>
+<nav aria-label="Sezioni"><a href="#letture">Letture</a><a href="#autori">Autori</a><a href="#calibre">Calibre</a><a href="#numeri">Numeri</a></nav>
+<style>
+.yr{padding-top:26px}.yr h2{font-size:clamp(30px,5vw,44px);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.yr h2 span{font:500 15px/1.4 Figtree,sans-serif;color:var(--mute)}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:18px 12px;margin-top:14px;align-items:start}
+@media(min-width:760px){.gr{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:24px 18px}}
+.bk{display:block;width:100%;font-size:14px;line-height:1.3}.bk b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;margin-top:7px}
+.bk i{font-style:normal;color:var(--mute);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cv{display:block;aspect-ratio:2/3;border-radius:3px;background:var(--soft) no-repeat;background-size:1000% auto;box-shadow:0 1px 3px #0004;position:relative;overflow:hidden}
+.cv.no{background:var(--field);color:#fff;padding:12% 10%;font:650 14px/1.2 Literata,serif;overflow-wrap:break-word}.cv.no small{display:block;font:500 13px/1.25 Figtree,sans-serif;opacity:.8;margin-top:8px}
+.ls{margin-top:10px}.rw{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:8px 0;border-top:1px solid var(--line)}
+.rw b{font-weight:600;display:block;line-height:1.3}.rw i{font-style:normal;font-size:14px;color:var(--mute)}.rw .cv.no{font-size:0;padding:0}.rw .cv.no small{display:none}.rw>span:last-child{text-align:right;font-size:14px;color:var(--mute);white-space:nowrap}
+.more{padding:28px 0;text-align:center}.none{padding:48px 0;text-align:center;color:var(--mute)}
+.ab{display:grid;gap:0 32px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:16px}
+.ab button{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);min-height:44px}.ab b{font-weight:600}.ab span{color:var(--mute);white-space:nowrap}
+.syn{background:var(--soft);padding:18px 0}.syn .w{display:grid;gap:12px}.syn h2{font-size:24px}.syn .bs{display:flex;flex-wrap:wrap;gap:8px}
+@media(min-width:760px){.syn .w{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}.syn code{background:var(--bg)}
+</style>
+<style>
+#qr{margin:auto;width:min(420px,92vw);height:fit-content;padding:22px;border-radius:12px}#qr[open]{display:grid;gap:14px}#qr h2{font-size:26px}#qr svg{width:100%;border-radius:8px}
+.chiuso nav,.chiuso main,.chiuso #add,.chiuso #sum{display:none}#ingresso{max-width:620px;padding-top:28px;display:grid;gap:18px}#ingresso h2{font-size:28px}#ingresso ol{margin:0;padding-left:22px;display:grid;gap:8px}
+footer{margin-top:48px;padding-top:18px;padding-bottom:18px;border-top:1px solid var(--line);display:grid;gap:12px}footer .bs{display:flex;flex-wrap:wrap;gap:8px}
+#nuovo{position:fixed;z-index:20;left:16px;right:16px;top:max(12px,env(safe-area-inset-top,0px));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 10px 10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+</style>
+<section id="ingresso" class="w" hidden><h2>Apri il tuo diario</h2><p>I tuoi libri e i tuoi commenti sono privati. La prima volta serve una chiave, che resta su questo dispositivo.</p>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=Libri+letti&amp;description=Apre+il+diario+di+lettura&amp;target_name=danimagnolo&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">Apri questa pagina di GitHub</a>, già compilata.</li><li>Sotto «Repository access» scegli «Only select repositories» e poi <b>libri-letti-dati</b>.</li><li>In fondo premi «Generate token» e copia la chiave.</li><li>Incollala qui.</li></ol>
+<form id="iform"><label>Chiave<input id="ik" type="password" required autocomplete="off" placeholder="github_pat_…"></label><div><button class="b p" id="ib">Apri</button></div><p id="imsg" role="status"></p><details><summary>Dove sono i dati</summary><label style="margin-top:10px">Archivio<input id="ir" required autocomplete="off" autocapitalize="none" spellcheck="false" value="danimagnolo/libri-letti-dati"></label></details></form>
+<p class="m">Se l’app è già aperta sul computer, da lì puoi collegare il telefono inquadrando un codice, con il pulsante «Collega il telefono» in fondo alla pagina.</p></section>
+<main>
+<section id="v-letture"><div class="tools"><div class="w"><input class="q" id="lq" type="search" placeholder="Cerca titolo o autore" aria-label="Cerca nelle letture"><select id="ly" aria-label="Anno"><option value="">Tutti gli anni</option></select><select id="lf" aria-label="Mostra"><option value="">Tutte le letture</option><option value="com">Con commento</option><option value="audio">Audiolibri</option><option value="ril">Riletture</option><option value="nop">Senza pagine</option><option value="noc">Fuori da Calibre</option></select><button class="b q" id="lm" type="button">Vedi come elenco</button></div></div><div class="w" id="lout"></div></section>
+<section id="v-autori" hidden><div class="tools"><div class="w"><input class="q" id="aq" type="search" placeholder="Cerca un autore" aria-label="Cerca un autore"><select id="as" class="q" aria-label="Ordine"><option value="n">I più letti</option><option value="a">In ordine alfabetico</option><option value="r">Letti di recente</option></select></div></div><div class="w" id="aout"></div></section>
+<section id="v-calibre" hidden><div class="syn"><div class="w"><div><h2 id="ct">Biblioteca Calibre</h2><p class="m" id="cd"></p><p class="m" id="ccal">Il catalogo arriva dal computer collegato a Calibre.</p></div><div class="bs"><button class="b p" id="cr" type="button">Pesca un libro non letto</button><button class="b" id="cu" type="button">Aggiorna il catalogo</button></div>
+<div id="cbox" hidden><p>Scegli il file <code>metadata.db</code> della tua biblioteca, che sta nella cartella principale di Calibre. L’app lo legge qui, sul tuo dispositivo, e registra soltanto le schede nuove o cambiate. Calibre resta com’è.</p><p style="margin-top:10px"><input type="file" id="cfile" aria-label="File metadata.db"></p><p id="cst" class="m" role="status"></p></div></div></div>
+<div class="tools"><div class="w"><input class="q" id="cq" type="search" placeholder="Cerca titolo, autore, editore, tag" aria-label="Cerca in Calibre"><select id="cf" aria-label="Mostra"><option value="no">Non ancora letti</option><option value="dl">Segnati «da leggere»</option><option value="si">Letti</option><option value="">Tutti i libri</option><option value="al">Da allineare</option></select><select id="cl" aria-label="Lingua"><option value="">Tutte le lingue</option></select></div></div><div class="w" id="cout"></div></section>
+<section id="v-numeri" hidden><div class="w" id="nout"></div></section>
+<footer class="w"><p class="m" id="stato" role="status"></p><div class="bs"><button class="b" type="button" id="ora">Aggiorna ora</button><button class="b" type="button" id="richiave" hidden>Inserisci una chiave</button><button class="b" type="button" id="inst">Installa l’app</button><button class="b" type="button" id="altro">Collega il telefono</button><button class="b" type="button" id="esci">Esci</button></div><p class="m" id="ipassi" hidden></p></footer><dialog id="qr" aria-label="Collega il telefono"></dialog>
+</main>
+<div id="msg" role="status" hidden></div>
+<style>
+dialog{border:0;padding:0;margin:0 0 0 auto;width:min(620px,100vw);max-width:none;height:100dvh;max-height:none;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1d1219aa}
+.dt{position:sticky;top:0;z-index:2;background:var(--field);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:max(6px,env(safe-area-inset-top,0px)) 16px 6px}.dt #close{margin-left:auto}.dt button{min-height:44px;padding:0 4px;font-weight:600}
+.db{padding:20px 16px calc(40px + env(safe-area-inset-bottom,0px));display:grid;gap:26px}
+.hd{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr);gap:18px;align-items:start}.hd h2{font-size:clamp(23px,5vw,30px)}.hd .au{display:inline-block;margin:8px 0;font-weight:600;color:var(--acc);text-decoration:underline;min-height:28px;text-align:left}
+.db h3{font-size:20px;margin-bottom:10px}dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;font-size:15px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.st{display:flex;margin-top:4px}.st button{width:34px;height:44px;font-size:25px;line-height:1;color:var(--line);text-align:center}.st .on{color:var(--acc)}
+.bs{display:flex;flex-wrap:wrap;gap:8px}.cm{border-top:1px solid var(--line);padding:12px 0}.cm p{white-space:pre-wrap;overflow-wrap:anywhere}.cm div{display:flex;gap:14px;align-items:center;justify-content:space-between}.cm button{min-height:36px;font-size:14px;color:var(--mute);text-decoration:underline;margin-left:10px}
+.tx p,.tx li{margin-bottom:.75em;max-width:68ch;overflow-wrap:break-word}.tx h4{font:650 17px/1.3 Literata,serif;margin:1.1em 0 .3em}.tx ul{padding-left:20px}.src{font-size:14px;padding-left:20px}.src a{overflow-wrap:anywhere}
+.ntc{background:var(--soft);border-radius:8px;padding:14px;display:grid;gap:10px}form{display:grid;gap:14px}label{display:grid;gap:5px;font-weight:600;font-size:15px}label.ck{grid-template-columns:24px 1fr;align-items:center;min-height:44px}label.ck input{width:20px;height:20px;accent-color:var(--acc)}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.hit button{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:6px 0;border-bottom:1px solid var(--line)}.hit .cv.no{font-size:0;padding:0}.hit .cv.no small{display:none}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th button{font-weight:600;min-height:44px;font-size:14px}th button[aria-pressed=true]{color:var(--acc);text-decoration:underline}td.br{width:46%}td.br span{display:flex;height:16px}td.br i{background:var(--bar)}td.br i+i{background:var(--bar2)}td button{font-weight:700;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin:22px 0 26px}.kp b{display:block;font:650 34px/1.05 Literata,serif}#nout h2{font-size:clamp(28px,5vw,42px);max-width:20ch;margin-top:28px}
+@media(max-width:600px){td.br{width:30%}td,th{padding-inline:4px;font-size:14px}}
+</style>
+<dialog id="dlg" aria-label="Scheda"><div class="dt"><button type="button" id="back">Indietro</button><button type="button" id="close">Chiudi</button></div><div class="db" id="dbody"></div></dialog>
+<script src="archivio.js"></script><script src="installa.js"></script></body></html>
