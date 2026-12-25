@@ -4,7 +4,7 @@
  "description": "Diario di lettura collegato a Calibre.",
  "lang": "it",
  "dir": "ltr",
- "id": "./",
+ "id": "/libri-letti/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
