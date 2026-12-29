@@ -1,6 +1,6 @@
 'use strict';
 /* Conserva la sola app. I dati personali stanno in IndexedDB e non passano da qui. */
-const C = 'libri-letti-761c6e22b0', FILE = ["./", "app.js", "archivio.js", "installa.js", "manifest.webmanifest", "lib/sql-asm.js", "lib/xlsx.js", "lib/qr.js", "font/figtree.woff2", "font/literata.woff2", "icone/icona-192.png", "icone/icona-180.png"], BASE = new URL('./', location).href;
+const C = 'libri-letti-5fa0b9f64d', FILE = ["./", "app.js", "archivio.js", "installa.js", "manifest.webmanifest", "lib/sql-asm.js", "lib/xlsx.js", "lib/qr.js", "font/figtree.woff2", "font/literata.woff2", "icone/icona-192.png", "icone/icona-180.png"], BASE = new URL('./', location).href;
 addEventListener('install', e => e.waitUntil((async () => { await (await caches.open(C)).addAll(FILE.map(f => new Request(new URL(f, BASE), { cache: 'no-cache' }))); await skipWaiting(); })()));
 addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('libri-letti-') && k !== C) await caches.delete(k); await clients.claim(); })()));
 addEventListener('fetch', e => {
